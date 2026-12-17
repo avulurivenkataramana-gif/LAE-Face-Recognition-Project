@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}EigenAttend — Smart Face Recognition & Linear Algebra{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">EA</div>
+      <div class="brand-text">
+        <h1>EigenAttend</h1>
+        <span>Linear Algebra Biometrics</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="/" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+        <span>&#9635;</span> Dashboard
+      </a>
+      <a href="/registration" class="nav-link {% if active_page == 'registration' %}active{% endif %}">
+        <span>&#9881;</span> Student Registration
+      </a>
+      <a href="/recognition" class="nav-link {% if active_page == 'recognition' %}active{% endif %}">
+        <span>&#9673;</span> Face Recognition
+      </a>
+      <a href="/attendance" class="nav-link {% if active_page == 'attendance' %}active{% endif %}">
+        <span>&#9745;</span> Attendance Management
+      </a>
+      <a href="/reports" class="nav-link {% if active_page == 'reports' %}active{% endif %}">
+        <span>&#9776;</span> Attendance Reports
+      </a>
+      <a href="/analytics" class="nav-link {% if active_page == 'analytics' %}active{% endif %}">
+        <span>&#9670;</span> Student Analytics
+      </a>
+      <a href="/lab" class="nav-link {% if active_page == 'lab' %}active{% endif %}">
+        <span>&#8721;</span> Linear Algebra Laboratory
+      </a>
+      <a href="/explanation" class="nav-link {% if active_page == 'explanation' %}active{% endif %}">
+        <span>&#9733;</span> Algorithm Explanation
+      </a>
+      <a href="/settings" class="nav-link {% if active_page == 'settings' %}active{% endif %}">
+        <span>&#9881;</span> Settings
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div>B.Tech Mathematics Project</div>
+      <div class="text-cyan" style="margin-top:4px;">PCA / SVD Eigenfaces Engine</div>
+    </div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-title">
+        <button class="mobile-menu-btn" id="mobile-menu-btn">&#9776;</button>
+        {% block page_title %}Dashboard{% endblock %}
+      </div>
+      <div class="topbar-actions">
+        <span class="status-pill"><span class="status-dot"></span> System Online</span>
+        <button class="btn btn-secondary btn-sm" id="auth-status-btn">Admin Login</button>
+      </div>
+    </header>
+
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 class="card-title">Administrator Authentication</h3>
+        <button class="btn btn-sm btn-secondary" onclick="closeAuthModal()">Close</button>
+      </div>
+      <p class="text-muted" style="font-size:12.5px; margin-bottom:14px;">
+        Default demo credentials: <code>admin</code> / <code>admin123</code>
+      </p>
+      <form id="admin-login-form">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="auth-username" class="form-control" value="admin" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="auth-password" class="form-control" placeholder="Enter password" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

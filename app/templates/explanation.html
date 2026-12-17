@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Algorithm Explanation — EigenAttend{% endblock %}
+{% block page_title %}Mathematical &amp; Algorithmic Explanation{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-header">
+    <h3 class="card-title">How Eigenfaces Solves Face Recognition Using Linear Algebra</h3>
+    <span class="badge badge-cyan">Academic Reference</span>
+  </div>
+  <p class="text-muted" style="line-height:1.7; font-size:14px;">
+    Instead of using a black-box cloud API, <strong>EigenAttend</strong> implements the classic Turk &amp; Pentland (1991) Eigenfaces algorithm from first principles using <strong>NumPy</strong> and <strong>SciPy</strong>. High-dimensional pixel matrices are mapped into a compact orthogonal subspace spanned by the principal eigenvectors of the face covariance matrix.
+  </p>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3 class="card-title" style="margin-bottom:10px;">1. Image Vectorization &amp; Mean Centering</h3>
+    <p class="text-muted" style="font-size:13.5px; line-height:1.6;">
+      Each detected face is converted to grayscale, resized to <em>64 &times; 64</em>, histogram-equalized, and flattened into a column vector <em>x<sub>i</sub> &isin; &#8477;<sup>4096</sup></em>. Stacking <em>N</em> faces forms matrix <em>X &isin; &#8477;<sup>N&times;D</sup></em>.
+    </p>
+    <div class="formula-box">
+      &mu; = (1 / N) &sum;<sub>i=1..N</sub> x<sub>i</sub>, &nbsp;&nbsp;&nbsp; X<sub>c</sub> = X &minus; 1&mu;<sup>T</sup>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="card-title" style="margin-bottom:10px;">2. Singular Value Decomposition (SVD)</h3>
+    <p class="text-muted" style="font-size:13.5px; line-height:1.6;">
+      Computing the full <em>4096 &times; 4096</em> covariance matrix directly is expensive. Instead, we factorize the mean-centered matrix <em>X<sub>c</sub></em> using SVD:
+    </p>
+    <div class="formula-box">
+      X<sub>c</sub> = U &Sigma; V<sup>T</sup>
+    </div>
+    <p class="text-muted" style="font-size:13px;">
+      The rows of <em>V<sup>T</sup></em> are the orthonormal Eigenfaces, and the eigenvalues of the covariance matrix are <em>&lambda;<sub>i</sub> = &sigma;<sub>i</sub><sup>2</sup> / (N &minus; 1)</em>.
+    </p>
+  </div>
+
+  <div class="card">
+    <h3 class="card-title" style="margin-bottom:10px;">3. PCA Projection &amp; Dimensionality Reduction</h3>
+    <p class="text-muted" style="font-size:13.5px; line-height:1.6;">
+      We retain the top <em>k</em> Eigenfaces <em>V<sub>k</sub> &isin; &#8477;<sup>D&times;k</sup></em> that capture the highest variance. Any centered face is projected onto this subspace:
+    </p>
+    <div class="formula-box">
+      z = V<sub>k</sub><sup>T</sup> (x &minus; &mu;) &isin; &#8477;<sup>k</sup>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="card-title" style="margin-bottom:10px;">4. Cosine Similarity, Euclidean Distance &amp; Least Squares</h3>
+    <p class="text-muted" style="font-size:13.5px; line-height:1.6;">
+      A query projection <em>z<sub>q</sub></em> is compared against every registered projection <em>z<sub>i</sub></em> using both angle-based and norm-based metrics:
+    </p>
+    <div class="formula-box">
+      cos(&theta;) = (z<sub>q</sub> &middot; z<sub>i</sub>) / (||z<sub>q</sub>||<sub>2</sub> ||z<sub>i</sub>||<sub>2</sub>), &nbsp;&nbsp; d<sub>2</sub> = ||z<sub>q</sub> &minus; z<sub>i</sub>||<sub>2</sub>
+    </div>
+    <p class="text-muted" style="font-size:13px;">
+      If a candidate passes both thresholds, the student is identified; otherwise, the face is classified as <strong>Unknown</strong>.
+    </p>
+  </div>
+</div>
+{% endblock %}

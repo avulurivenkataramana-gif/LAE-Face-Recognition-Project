@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Attendance Reports — EigenAttend{% endblock %}
+{% block page_title %}Interactive Attendance Reports &amp; Exports{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+  <div style="display:flex; gap:8px;">
+    <button class="btn btn-primary btn-sm period-btn" data-period="daily">Daily</button>
+    <button class="btn btn-secondary btn-sm period-btn" data-period="weekly">Weekly</button>
+    <button class="btn btn-secondary btn-sm period-btn" data-period="monthly">Monthly</button>
+  </div>
+  <a href="/api/reports/export" class="btn btn-success btn-sm">Download CSV Report</a>
+</div>
+
+<div class="kpi-grid">
+  <div class="card">
+    <div class="kpi-label">Working Days in Period</div>
+    <div class="kpi-value text-cyan" id="rep-working-days">0</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Total Present</div>
+    <div class="kpi-value text-green" id="rep-total-present">0</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Total Absent</div>
+    <div class="kpi-value text-red" id="rep-total-absent">0</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Registered Students</div>
+    <div class="kpi-value text-cyan" id="rep-total-students">0</div>
+  </div>
+</div>
+
+<div class="grid-3">
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Present vs Absent (Pie)</h3></div>
+    <canvas id="rep-pie-chart" height="220"></canvas>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Department-wise Attendance % (Bar)</h3></div>
+    <canvas id="rep-bar-chart" height="220"></canvas>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Attendance Trend (Line)</h3></div>
+    <canvas id="rep-line-chart" height="220"></canvas>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Individual Student Attendance Breakdown</h3>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Name</th>
+          <th>Department</th>
+          <th>Days Present</th>
+          <th>Days Absent</th>
+          <th>Working Days</th>
+          <th>Attendance %</th>
+        </tr>
+      </thead>
+      <tbody id="rep-individual-body">
+        <tr><td colspan="7" class="text-muted">Loading report...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}

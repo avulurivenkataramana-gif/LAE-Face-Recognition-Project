@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Attendance Management — EigenAttend{% endblock %}
+{% block page_title %}Attendance Management &amp; Manual Correction{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-header">
+    <h3 class="card-title">Filter Attendance History</h3>
+    <button class="btn btn-secondary btn-sm" id="att-reset-btn">Reset Filters</button>
+  </div>
+  <div class="form-grid">
+    <div class="form-group">
+      <label>Date</label>
+      <input type="date" id="flt-date" class="form-control" />
+    </div>
+    <div class="form-group">
+      <label>Student ID</label>
+      <input type="text" id="flt-id" class="form-control" placeholder="Search ID..." />
+    </div>
+    <div class="form-group">
+      <label>Student Name</label>
+      <input type="text" id="flt-name" class="form-control" placeholder="Search name..." />
+    </div>
+    <div class="form-group">
+      <label>Department</label>
+      <select id="flt-dept" class="form-control">
+        <option value="">All Departments</option>
+        <option value="Mathematics &amp; Computing">Mathematics &amp; Computing</option>
+        <option value="Computer Science">Computer Science</option>
+        <option value="Data Science">Data Science</option>
+        <option value="Electronics">Electronics</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Status</label>
+      <select id="flt-status" class="form-control">
+        <option value="">All Statuses</option>
+        <option value="Present">Present</option>
+        <option value="Absent">Absent</option>
+      </select>
+    </div>
+  </div>
+  <button class="btn btn-primary btn-sm" id="att-filter-btn">Apply Filters</button>
+</div>
+
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-header">
+    <h3 class="card-title">Manual Attendance Correction (Administrator Only)</h3>
+    <span class="badge badge-cyan">Fallback Control</span>
+  </div>
+  <form id="manual-att-form" class="form-grid" style="align-items:end;">
+    <div class="form-group" style="margin-bottom:0;">
+      <label>Student</label>
+      <select id="man-student-id" class="form-control" required></select>
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label>Date</label>
+      <input type="date" id="man-date" class="form-control" required />
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label>Status</label>
+      <select id="man-status" class="form-control" required>
+        <option value="Present">Present</option>
+        <option value="Absent">Absent</option>
+      </select>
+    </div>
+    <div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Update Attendance</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Attendance Records</h3>
+    <span class="badge badge-cyan" id="att-count-badge">0 Records</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Name</th>
+          <th>Department</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Status</th>
+          <th>Confidence</th>
+          <th>Method</th>
+          <th>Modified By</th>
+        </tr>
+      </thead>
+      <tbody id="att-table-body">
+        <tr><td colspan="9" class="text-muted">Loading attendance records...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/attendance.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Settings &amp; Validation — EigenAttend{% endblock %}
+{% block page_title %}System Settings &amp; Model Validation{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Recognition &amp; PCA Parameters</h3>
+      <button class="btn btn-secondary btn-sm" id="set-rebuild-btn">Rebuild Eigenfaces</button>
+    </div>
+    <form id="settings-form">
+      <div class="form-group">
+        <label>Cosine Similarity Threshold (0.0 – 1.0)</label>
+        <input type="number" step="0.01" min="0" max="1" id="set-cosine" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label>Max Euclidean Distance Threshold</label>
+        <input type="number" step="0.5" min="1" max="500" id="set-euclidean" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label>Principal Components (k Eigenfaces)</label>
+        <input type="number" min="1" max="100" id="set-k" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label>Normalized Image Size (N &times; N)</label>
+        <select id="set-img-size" class="form-control">
+          <option value="48">48 &times; 48</option>
+          <option value="64">64 &times; 64</option>
+          <option value="96">96 &times; 96</option>
+        </select>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; margin:12px 0;">
+        <input type="checkbox" id="set-auto-mark" />
+        <label for="set-auto-mark" class="text-muted" style="font-size:13.5px;">Auto-mark attendance upon recognition</label>
+      </div>
+      <button type="submit" class="btn btn-primary">Save Settings &amp; Retrain</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Experimental Model Validation (Test Set)</h3>
+      <button class="btn btn-primary btn-sm" id="run-eval-btn">Run Evaluation</button>
+    </div>
+    <p class="text-muted" style="font-size:13px; margin-bottom:14px;">
+      Evaluates the Eigenfaces model on held-out test images (<code>is_test_sample = 1</code>) and unknown imposter patterns.
+    </p>
+    <div class="kpi-grid" style="grid-template-columns: repeat(2, 1fr); gap:12px; margin-bottom:12px;">
+      <div class="matrix-box">Accuracy: <strong id="eval-acc" class="text-green">--</strong></div>
+      <div class="matrix-box">F1-Score: <strong id="eval-f1" class="text-cyan">--</strong></div>
+      <div class="matrix-box">Precision / Recall: <strong id="eval-pr">--</strong></div>
+      <div class="matrix-box">FAR / FRR: <strong id="eval-far-frr">--</strong></div>
+    </div>
+    <div class="matrix-box" id="eval-summary">Click "Run Evaluation" to compute real validation metrics.</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

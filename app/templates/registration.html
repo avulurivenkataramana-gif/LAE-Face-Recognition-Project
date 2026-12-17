@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Student Registration — EigenAttend{% endblock %}
+{% block page_title %}Student Registration &amp; Face Enrollment{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Register New Student</h3>
+      <span class="badge badge-cyan">Consent-Based</span>
+    </div>
+    <form id="register-form">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Student ID *</label>
+          <input type="text" id="reg-id" class="form-control" placeholder="e.g. BTM2026001" required />
+        </div>
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="reg-name" class="form-control" placeholder="e.g. Aarav Sharma" required />
+        </div>
+        <div class="form-group">
+          <label>Department *</label>
+          <select id="reg-dept" class="form-control" required>
+            <option value="">Select Department</option>
+            <option value="Mathematics &amp; Computing">Mathematics &amp; Computing</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Data Science">Data Science</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Mechanical">Mechanical</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Year of Study *</label>
+          <select id="reg-year" class="form-control" required>
+            <option value="1">1st Year</option>
+            <option value="2">2nd Year</option>
+            <option value="3" selected>3rd Year</option>
+            <option value="4">4th Year</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Email Address *</label>
+        <input type="email" id="reg-email" class="form-control" placeholder="student@university.edu" required />
+      </div>
+
+      <div class="form-group">
+        <label>Upload Face Images (PNG/JPG)</label>
+        <input type="file" id="reg-files" class="form-control" accept="image/*" multiple />
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px; margin:10px 0 14px; font-size:13px;">
+        <input type="checkbox" id="reg-consent" checked />
+        <label for="reg-consent" class="text-muted">Student has provided informed consent for biometric face vector storage.</label>
+      </div>
+
+      <div id="reg-previews" class="thumb-grid"></div>
+
+      <div style="margin-top:16px; display:flex; gap:10px;">
+        <button type="submit" class="btn btn-primary" id="reg-submit-btn">Save &amp; Train Eigenfaces</button>
+        <button type="button" class="btn btn-secondary" id="reg-clear-btn">Clear Samples</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Webcam Face Capture</h3>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary btn-sm" id="reg-cam-toggle">Start Camera</button>
+        <button class="btn btn-primary btn-sm" id="reg-capture-btn">Capture Frame</button>
+      </div>
+    </div>
+    <div class="camera-box">
+      <video id="reg-video" autoplay playsinline muted style="display:none;"></video>
+      <div id="reg-cam-placeholder" class="text-muted" style="text-align:center; padding:20px;">
+        Start webcam to capture multiple face angles/expressions, or upload images on the left.
+      </div>
+    </div>
+    <div class="text-muted" style="font-size:12.5px; margin-top:12px;">
+      Tip: Capture or upload 2–3 well-lit frontal images per student for stronger PCA subspace representation.
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Registered Students Directory</h3>
+    <span class="badge badge-cyan" id="reg-count-badge">0 Students</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Preview</th>
+          <th>Student ID</th>
+          <th>Name</th>
+          <th>Department</th>
+          <th>Year</th>
+          <th>Email</th>
+          <th>Face Samples</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="reg-students-table">
+        <tr><td colspan="8" class="text-muted">Loading students...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Edit Student Modal -->
+<div class="modal-backdrop" id="edit-student-modal">
+  <div class="modal-card">
+    <div class="card-header">
+      <h3 class="card-title">Edit Student Details</h3>
+      <button class="btn btn-sm btn-secondary" onclick="closeEditModal()">Close</button>
+    </div>
+    <form id="edit-student-form">
+      <input type="hidden" id="edit-id" />
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="edit-name" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label>Department</label>
+        <input type="text" id="edit-dept" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label>Year of Study</label>
+        <input type="number" id="edit-year" class="form-control" min="1" max="6" required />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="edit-email" class="form-control" required />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Update Student</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/registration.js') }}"></script>
+{% endblock %}

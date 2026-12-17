@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Linear Algebra Laboratory — EigenAttend{% endblock %}
+{% block page_title %}Interactive Linear Algebra Laboratory{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:22px;">
+  <div class="card-header">
+    <h3 class="card-title">Laboratory Experiment Controls</h3>
+    <span class="badge badge-cyan">Live NumPy / SciPy Computations</span>
+  </div>
+  <div class="form-grid" style="align-items:end;">
+    <div class="form-group" style="margin-bottom:0;">
+      <label>Select Registered Face Sample</label>
+      <select id="lab-sample-select" class="form-control"></select>
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label>Principal Components (k = <span id="lab-k-label" class="text-cyan">15</span>)</label>
+      <input type="range" id="lab-k-slider" min="1" max="20" value="15" class="form-control" style="padding:4px;" />
+    </div>
+    <div>
+      <button class="btn btn-primary" id="lab-refresh-btn" style="width:100%;">Recompute Matrices</button>
+    </div>
+  </div>
+</div>
+
+<!-- A. Vectors and Matrices -->
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-header">
+    <h3 class="card-title">A. Vectors and Matrices (Digital Image Representation)</h3>
+    <span class="badge badge-cyan" id="lab-a-dims">64 &times; 64 &rarr; R^4096</span>
+  </div>
+  <p class="text-muted" style="font-size:13.5px; margin-bottom:14px;">
+    A grayscale face image of size <em>H &times; W</em> is stored as a 2D matrix <em>I &isin; &#8477;<sup>H&times;W</sup></em> of pixel intensities, then flattened column/row-wise into a 1D vector <em>x &isin; &#8477;<sup>D</sup></em> where <em>D = H &middot; W</em>.
+  </p>
+  <div class="grid-2">
+    <div>
+      <div style="display:flex; gap:16px; align-items:center; margin-bottom:12px;">
+        <img id="lab-a-img" src="" style="width:96px; height:96px; border-radius:10px; border:1px solid var(--cyan);" />
+        <div style="font-size:13px; display:flex; flex-direction:column; gap:4px;">
+          <div>Matrix Dimensions: <strong id="lab-a-mat-shape">--</strong></div>
+          <div>Vector Dimension (D): <strong id="lab-a-vec-dim">--</strong></div>
+          <div>Intensity Range: <strong id="lab-a-range">--</strong></div>
+        </div>
+      </div>
+      <div class="text-muted" style="font-size:12px; margin-bottom:6px;">Flattened Numerical Vector (first 24 elements, normalized [0,1]):</div>
+      <div class="matrix-box" id="lab-a-vector">--</div>
+    </div>
+    <div>
+      <div class="text-muted" style="font-size:12px; margin-bottom:6px;">Top-Left 8&times;8 Grayscale Pixel Intensity Submatrix (0–255):</div>
+      <div class="matrix-box" id="lab-a-submatrix">--</div>
+    </div>
+  </div>
+</div>
+
+<!-- B. Vector Spaces & C. Linear Independence -->
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">B. Vector Spaces (Face Feature Space)</h3>
+    </div>
+    <p class="text-muted" style="font-size:13.5px; margin-bottom:12px;">
+      Every registered face vector <em>x<sub>i</sub></em> is a point in the same Euclidean vector space <em>&#8477;<sup>D</sup></em>. Together, <em>N</em> faces form the data matrix <em>X &isin; &#8477;<sup>N&times;D</sup></em>.
+    </p>
+    <div class="matrix-box" id="lab-b-info">--</div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">C. Linear Independence &amp; Matrix Rank</h3>
+    </div>
+    <p class="text-muted" style="font-size:13.5px; margin-bottom:12px;">
+      The numerical rank <em>r = rank(X<sub>c</sub>)</em> counts how many linearly independent feature directions exist among the centered face vectors.
+    </p>
+    <div class="matrix-box" id="lab-c-info">--</div>
+  </div>
+</div>
+
+<!-- D. Matrix Transformations -->
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-header">
+    <h3 class="card-title">D. Matrix Transformations (Normalization &amp; Mean Centering)</h3>
+  </div>
+  <p class="text-muted" style="font-size:13.5px; margin-bottom:14px;">
+    Mean centering subtracts the average face matrix <em>&mu; = (1/N)&sum;x<sub>i</sub></em> from each face: <em>x<sub>c</sub> = x &minus; &mu;</em>, shifting the dataset origin to the centroid of the face space.
+  </p>
+  <div class="grid-3" style="text-align:center;">
+    <div>
+      <div class="text-muted" style="font-size:12px; margin-bottom:6px;">Normalized Face (x)</div>
+      <img id="lab-d-orig" src="" style="width:128px; height:128px; border-radius:12px; border:1px solid var(--cyan);" />
+    </div>
+    <div>
+      <div class="text-muted" style="font-size:12px; margin-bottom:6px;">Mean Face (&mu;)</div>
+      <img id="lab-d-mean" src="" style="width:128px; height:128px; border-radius:12px; border:1px solid var(--light-blue);" />
+    </div>
+    <div>
+      <div class="text-muted" style="font-size:12px; margin-bottom:6px;">Mean-Centered Face (x &minus; &mu;)</div>
+      <img id="lab-d-centered" src="" style="width:128px; height:128px; border-radius:12px; border:1px solid var(--green);" />
+    </div>
+  </div>
+</div>
+
+<!-- E. Eigenvalues & Eigenvectors -->
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-header">
+    <h3 class="card-title">E. Eigenvalues, Eigenvectors &amp; Eigenfaces</h3>
+    <span class="badge badge-cyan" id="lab-e-duality">Gram-SVD Verified</span>
+  </div>
+  <p class="text-muted" style="font-size:13.5px; margin-bottom:14px;">
+    Eigenvectors of the covariance matrix <em>C = (1/(N&minus;1)) X<sub>c</sub><sup>T</sup> X<sub>c</sub></em> represent orthogonal directions of maximum facial variance (Eigenfaces).
+  </p>
+  <div class="grid-2">
+    <div>
+      <canvas id="lab-eigen-chart" height="200"></canvas>
+    </div>
+    <div>
+      <div class="text-muted" style="font-size:12px; margin-bottom:8px;">Top Eigenfaces (Reshaped Principal Eigenvectors)</div>
+      <div id="lab-eigenfaces-grid" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+      <div class="matrix-box" id="lab-e-gram" style="margin-top:12px;">--</div>
+    </div>
+  </div>
+</div>
+
+<!-- F. Principal Component Analysis -->
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-header">
+    <h3 class="card-title">F. Principal Component Analysis (PCA)</h3>
+    <span class="badge badge-green" id="lab-f-variance">Retained Variance: --%</span>
+  </div>
+  <div class="grid-2">
+    <div>
+      <canvas id="lab-pca-chart" height="200"></canvas>
+    </div>
+    <div class="matrix-box" id="lab-f-info">--</div>
+  </div>
+</div>
+
+<!-- G. Singular Value Decomposition -->
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-header">
+    <h3 class="card-title">G. Singular Value Decomposition (X<sub>c</sub> = U&Sigma;V<sup>T</sup>)</h3>
+  </div>
+  <div class="grid-2">
+    <div>
+      <canvas id="lab-svd-chart" height="190"></canvas>
+    </div>
+    <div class="matrix-box" id="lab-g-info">--</div>
+  </div>
+</div>
+
+<!-- H. Systems of Linear Equations -->
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">H. Systems of Linear Equations (Least-Squares Face Reconstruction)</h3>
+    <span class="badge badge-cyan" id="lab-h-err">L2 Error: --</span>
+  </div>
+  <p class="text-muted" style="font-size:13.5px; margin-bottom:14px;">
+    Reconstructing a face solves the overdetermined linear system <em>B c &approx; (x &minus; &mu;)</em> where <em>B = V<sub>k</sub> &isin; &#8477;<sup>D&times;k</sup></em>, yielding projection coefficients <em>c</em> and reconstructed vector <em>x&#770; = &mu; + B c</em>.
+  </p>
+  <div class="grid-3" style="text-align:center; margin-bottom:14px;">
+    <div>
+      <div class="text-muted" style="font-size:12px; margin-bottom:6px;">Original Face (x)</div>
+      <img id="lab-h-orig" src="" style="width:110px; height:110px; border-radius:10px; border:1px solid var(--cyan);" />
+    </div>
+    <div>
+      <div class="text-muted" style="font-size:12px; margin-bottom:6px;">Reconstructed (x&#770; = &mu; + Bc)</div>
+      <img id="lab-h-recon" src="" style="width:110px; height:110px; border-radius:10px; border:1px solid var(--green);" />
+    </div>
+    <div>
+      <div class="text-muted" style="font-size:12px; margin-bottom:6px;">Residual Error |x &minus; x&#770;|</div>
+      <img id="lab-h-diff" src="" style="width:110px; height:110px; border-radius:10px; border:1px solid var(--red);" />
+    </div>
+  </div>
+  <div class="matrix-box" id="lab-h-info">--</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/lab.js') }}"></script>
+{% endblock %}

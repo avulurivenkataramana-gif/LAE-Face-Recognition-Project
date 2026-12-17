@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Student Analytics — EigenAttend{% endblock %}
+{% block page_title %}Student-Wise Profile &amp; Attendance Analytics{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+  <label style="font-weight:600;">Select Student:</label>
+  <select id="ana-student-select" class="form-control" style="max-width:340px;"></select>
+  <button class="btn btn-primary btn-sm" id="ana-load-btn">Load Analytics</button>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Student Profile</h3>
+      <span class="badge badge-cyan" id="ana-id-badge">--</span>
+    </div>
+    <div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap;">
+      <img id="ana-face-img" src="" style="width:110px; height:110px; border-radius:14px; object-fit:cover; border:2px solid var(--cyan); background:#030816;" />
+      <div style="display:flex; flex-direction:column; gap:6px; font-size:14px;">
+        <h2 id="ana-name" style="font-size:20px;">--</h2>
+        <div class="text-muted">Department: <span id="ana-dept" class="text-white">--</span></div>
+        <div class="text-muted">Year of Study: <span id="ana-year" class="text-white">--</span></div>
+        <div class="text-muted">Email: <span id="ana-email" class="text-white">--</span></div>
+      </div>
+    </div>
+    <div class="formula-box" id="ana-formula" style="margin-top:16px;">
+      Attendance Percentage = (Days Present / Total Working Days) &times; 100
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Monthly Attendance Graph</h3>
+    </div>
+    <canvas id="ana-monthly-chart" height="190"></canvas>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="card">
+    <div class="kpi-label">Total Working Days</div>
+    <div class="kpi-value text-cyan" id="ana-working">0</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Days Present</div>
+    <div class="kpi-value text-green" id="ana-present">0</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Days Absent</div>
+    <div class="kpi-value text-red" id="ana-absent">0</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Attendance Percentage</div>
+    <div class="kpi-value text-cyan" id="ana-pct">0%</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Student Attendance History</h3>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Status</th>
+          <th>Confidence</th>
+          <th>Method</th>
+          <th>Modified By</th>
+        </tr>
+      </thead>
+      <tbody id="ana-history-body">
+        <tr><td colspan="6" class="text-muted">Select a student to view attendance history.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

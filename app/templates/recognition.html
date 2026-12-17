@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Face Recognition — EigenAttend{% endblock %}
+{% block page_title %}PCA/SVD Eigenfaces Recognition{% endblock %}
+
+{% block content %}
+<div class="notice-banner">
+  <strong>Biometric Notice:</strong> Recognition uses explicit NumPy/SciPy PCA &amp; SVD Eigenfaces matching. Basic face detection is not proof of liveness; unknown faces are rejected when below threshold.
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Input Source (Webcam or Image Upload)</h3>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary btn-sm" id="rec-cam-toggle">Start Camera</button>
+        <button class="btn btn-primary btn-sm" id="rec-scan-btn">Recognize Webcam</button>
+      </div>
+    </div>
+    <div class="camera-box">
+      <video id="rec-video" autoplay playsinline muted style="display:none;"></video>
+      <div id="rec-cam-placeholder" class="text-muted" style="text-align:center; padding:20px;">
+        Start webcam or upload a test image below to run the 14-step Eigenfaces recognition pipeline.
+      </div>
+    </div>
+
+    <div style="margin-top:16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <input type="file" id="rec-file-input" class="form-control" accept="image/*" style="flex:1;" />
+      <button class="btn btn-primary" id="rec-upload-btn">Recognize Uploaded Image</button>
+    </div>
+    <div style="margin-top:10px; display:flex; align-items:center; gap:8px; font-size:13px;">
+      <input type="checkbox" id="rec-auto-mark" checked />
+      <label for="rec-auto-mark" class="text-muted">Automatically record attendance on positive recognition</label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Recognition Result</h3>
+      <span class="badge badge-cyan" id="rec-status-badge">Waiting</span>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:16px;">
+      <div style="text-align:center;">
+        <div class="text-muted" style="font-size:11.5px; margin-bottom:6px;">Detected Face</div>
+        <img id="res-annotated" src="" style="width:100%; max-height:110px; object-fit:contain; border-radius:10px; background:#030816; border:1px solid rgba(0,229,255,0.2);" />
+      </div>
+      <div style="text-align:center;">
+        <div class="text-muted" style="font-size:11.5px; margin-bottom:6px;">Normalized (64&times;64)</div>
+        <img id="res-normalized" src="" style="width:100%; max-height:110px; object-fit:contain; border-radius:10px; background:#030816; border:1px solid rgba(0,229,255,0.2);" />
+      </div>
+      <div style="text-align:center;">
+        <div class="text-muted" style="font-size:11.5px; margin-bottom:6px;">PCA Reconstruction</div>
+        <img id="res-reconstructed" src="" style="width:100%; max-height:110px; object-fit:contain; border-radius:10px; background:#030816; border:1px solid rgba(0,229,255,0.2);" />
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; font-size:14px;">
+      <div style="display:flex; justify-content:space-between;">
+        <span class="text-muted">Student Name</span>
+        <strong id="res-name">--</strong>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span class="text-muted">Student ID</span>
+        <code id="res-id">--</code>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span class="text-muted">Cosine Similarity</span>
+        <span id="res-cosine" class="text-cyan">--</span>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span class="text-muted">Euclidean Distance</span>
+        <span id="res-euclidean">--</span>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span class="text-muted">Confidence Score</span>
+        <strong id="res-confidence">--</strong>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span class="text-muted">Reconstruction Error ||x - x&#770;||&#8322;</span>
+        <span id="res-recon-err">--</span>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span class="text-muted">Attendance Log</span>
+        <span id="res-attendance">--</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Top Subspace Candidates (Cosine &amp; Euclidean Comparison)</h3>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Student ID</th>
+          <th>Student Name</th>
+          <th>Cosine Similarity</th>
+          <th>Euclidean Distance</th>
+        </tr>
+      </thead>
+      <tbody id="rec-candidates-body">
+        <tr><td colspan="5" class="text-muted">Run a recognition scan to inspect subspace distances.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/recognition.js') }}"></script>
+{% endblock %}

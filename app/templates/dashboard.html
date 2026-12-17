@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — EigenAttend{% endblock %}
+{% block page_title %}Biometric Attendance Dashboard{% endblock %}
+
+{% block content %}
+<div class="kpi-grid">
+  <div class="card">
+    <div class="kpi-label">Total Registered Students</div>
+    <div class="kpi-value text-cyan" id="kpi-total-students">0</div>
+    <div class="kpi-sub" id="kpi-face-samples">0 face samples indexed</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Total Present Today</div>
+    <div class="kpi-value text-green" id="kpi-present-today">0</div>
+    <div class="kpi-sub" id="kpi-today-date">--</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Total Absent Today</div>
+    <div class="kpi-value text-red" id="kpi-absent-today">0</div>
+    <div class="kpi-sub">Pending or marked absent</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Overall Attendance %</div>
+    <div class="kpi-value text-cyan" id="kpi-overall-pct">0%</div>
+    <div class="kpi-sub">Live SQLite calculation</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Live Camera Preview &amp; Quick Scan</h3>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary btn-sm" id="dash-cam-toggle">Start Camera</button>
+        <button class="btn btn-primary btn-sm" id="dash-scan-btn">Scan Face</button>
+      </div>
+    </div>
+    <div class="camera-box">
+      <video id="dash-video" autoplay playsinline muted style="display:none;"></video>
+      <div id="dash-cam-placeholder" class="text-muted" style="text-align:center; padding:20px;">
+        Click <strong>Start Camera</strong> for live webcam preview or go to Face Recognition to upload an image.
+      </div>
+    </div>
+    <div style="margin-top:14px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+      <div>
+        <div class="text-muted" style="font-size:12px;">Face Recognition Status</div>
+        <div id="dash-rec-status" style="font-weight:600; margin-top:2px;">Idle — Ready to scan</div>
+      </div>
+      <span class="badge badge-cyan" id="dash-rec-score">Score: --</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">7-Day Attendance Trend</h3>
+      <span class="badge badge-cyan">Real DB Records</span>
+    </div>
+    <canvas id="dash-trend-chart" height="200"></canvas>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Recent Attendance Logs</h3>
+      <a href="/attendance" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Student</th>
+            <th>Date &amp; Time</th>
+            <th>Status</th>
+            <th>Confidence</th>
+          </tr>
+        </thead>
+        <tbody id="dash-recent-logs">
+          <tr><td colspan="5" class="text-muted">Loading logs...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">System Status &amp; Diagnostics</h3>
+      <span class="badge badge-green">Active</span>
+    </div>
+    <div id="dash-system-status" style="display:flex; flex-direction:column; gap:12px; font-size:13.5px;">
+      <div class="text-muted">Loading system diagnostics...</div>
+    </div>
+    <div class="notice-banner" style="margin-top:16px; margin-bottom:0;">
+      <strong>Privacy &amp; Liveness Notice:</strong> Basic OpenCV face detection is not proof of liveness. Manual attendance correction is available in Attendance Management.
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
